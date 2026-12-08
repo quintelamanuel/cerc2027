@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://cerc2027.ingenieriainformatica.uniovi.es/sitemap.xml
