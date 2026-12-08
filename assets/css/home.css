@@ -154,17 +154,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-carousel-track {
-    transition: none !important;
-  }
-
-  .home-carousel-slide,
-  .home-carousel-dot::before {
-    transition: none !important;
-  }
-}
-
 .home-introduction-content {
   grid-area: intro;
   background: rgba(245, 249, 238, .96);

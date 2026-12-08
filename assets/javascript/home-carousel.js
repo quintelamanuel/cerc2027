@@ -15,8 +15,7 @@
 
   const banner = carousel.closest(".home-introduction")?.querySelector(".home-introduction-content");
   const desktop = window.matchMedia("(min-width: 1200px)");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const autoplayDelay = 7200;
+  const autoplayDelay = 6500;
   const slideDuration = 850;
   const ease = "cubic-bezier(.22, .78, .24, 1)";
   const length = slides.length;
@@ -56,7 +55,7 @@
   if (typeof ResizeObserver !== "undefined" && banner) {
     new ResizeObserver(updateControlsPosition).observe(banner);
   }
-  window.addEventListener("resize", updateControlsPosition, { passive: true });
+  window.addEventListener("resize", updateControlsPosition, {passive: true});
 
   function setTrackPosition(nextPosition, duration = 0, dragOffset = 0) {
     track.style.transition = duration ? `transform ${duration}ms ${ease}` : "none";
@@ -79,7 +78,7 @@
   }
   function scheduleAuto() {
     stopAuto();
-    if (document.hidden || reducedMotion.matches || moving || drag || carousel.querySelector(":focus-visible")) return;
+    if (document.hidden || moving || drag) return;
     autoTimer = window.setTimeout(() => moveRelative(1), autoplayDelay);
   }
 
@@ -122,13 +121,6 @@
     const steps = Math.abs(nextPosition - position);
     selected = nextSelected;
     syncControls();
-    if (reducedMotion.matches) {
-      position = nextPosition === 0 ? length : nextPosition === length + 1 ? 1 : nextPosition;
-      setTrackPosition(position);
-      scheduleAuto();
-      return;
-    }
-
     const duration = Math.min(1200, slideDuration + (steps - 1) * 170);
     if (!fromDrag) {
       setTrackPosition(position);
@@ -136,14 +128,18 @@
       // A dragged image already has a translated starting position.
       track.style.transition = "none";
     }
-    // Ensure the browser has committed the starting transform before applying
-    // the animated end transform; prevents abrupt image replacements.
-    void track.getBoundingClientRect().width;
+    // Force the start position to be painted in its own frame before changing
+    // the transform. Otherwise some browsers coalesce both writes and jump.
+    void track.offsetWidth;
     position = nextPosition;
     moving = true;
-    setTrackPosition(position, duration);
-    window.clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(finishTransition, duration + 160);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setTrackPosition(position, duration);
+        window.clearTimeout(transitionTimer);
+        transitionTimer = window.setTimeout(finishTransition, duration + 180);
+      });
+    });
   }
 
   function moveRelative(direction, fromDrag = false) {
@@ -172,10 +168,8 @@
   viewport.addEventListener("pointerdown", event => {
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || moving) return;
     stopAuto();
-    drag = {
-      id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0,
-      startTime: performance.now(), horizontal: false
-    };
+    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0,
+      startTime: performance.now(), horizontal: false};
     if (viewport.setPointerCapture) {
       try { viewport.setPointerCapture(event.pointerId); } catch (_) {
         // Some embedded browsers do not support pointer capture for this event.
@@ -195,7 +189,7 @@
     const width = viewport.clientWidth;
     drag.dx = Math.max(-width, Math.min(width, dx));
     setTrackPosition(position, 0, drag.dx);
-  }, { passive: false });
+  }, {passive: false});
 
   function endDrag(event, cancelled = false) {
     if (!drag || drag.id !== event.pointerId) return;
@@ -208,7 +202,7 @@
     const quickFlick = distance > 25 && distance / elapsed > .35;
     if (gesture.horizontal && !cancelled && (enoughDistance || quickFlick)) {
       moveRelative(gesture.dx < 0 ? 1 : -1, true);
-    } else if (gesture.horizontal && !reducedMotion.matches) {
+    } else if (gesture.horizontal) {
       setTrackPosition(position, 300);
       window.setTimeout(scheduleAuto, 320);
     } else {
@@ -225,10 +219,7 @@
     }
   });
 
-  carousel.addEventListener("focusin", () => { if (carousel.querySelector(":focus-visible")) stopAuto(); });
-  carousel.addEventListener("focusout", () => window.setTimeout(scheduleAuto, 0));
   document.addEventListener("visibilitychange", scheduleAuto);
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", scheduleAuto);
 
   setTrackPosition(position);
   syncControls();
