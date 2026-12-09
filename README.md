@@ -1,53 +1,5 @@
-# CERC 2027 — Website v18
+# CERC 2027 — Website
 
-Updates from v13:
-
-- **Registration:** a continuous layout under the page title: disabled official registration link card (available 11 January 2027), two existing price cards, included-services/accommodation explanation and registration deadline. Removed the intermediate headings and dividers without changing prices, conditions or dates.
-- **Venue:** exactly five images per interactive gallery, ordered as requested. The School gallery begins with the historic University of Oviedo cloister, followed by school exterior, auditorium, second auditorium image and seminar room. The Oviedo gallery is Cathedral, Plaza de la Escandalera, City Hall, Plaza del Fontán and Santa María del Naranco. Main images and accessible button metadata were updated to match. Unused gallery images were omitted from the package.
-- **Call for Papers:** renamed the visible “Conference Topics” heading to “Conference Tracks”; tracks and submission formats now appear in distinct, responsive bordered cards while preserving their original full text. The Submission Procedure repeats the direct Word-template download link alongside the existing EasyChair link.
-
-The site remains static and dependency-free. The full Call for Papers PDF and Word template remain in `assets/documents/`. Registration remains deliberately disabled until activated by the site administrator.
+Temporary hosting for the website
 
 
-## Version 15 changes
-- Conference Tracks cards now display as a single, full-width vertical list at every screen size.
-- Home includes a four-image, uncropped carousel (Cathedral → historic University of Oviedo → School of Computer Engineering → Plaza de la Escandalera), with ten-second rotation, manual selection dots, and a reduced-motion preference safeguard.
-- Venue School gallery starts with the School of Computer Engineering and then the historic University of Oviedo; the remaining images and galleries are unchanged.
-
-## Home carousel refinements (v16)
-
-- Slide transitions move horizontally, fully clipped inside the photo frame.
-- Each photograph is displayed in full (object-fit: contain), with a subtle blurred fill behind it for varying aspect ratios.
-- Discreet navigation dots are positioned inside the image, above the information bar.
-- Automatic slide to the right every 7.2 seconds; swipe in either direction on touch devices; keyboard arrow controls.
-- Honors reduced-motion preferences and pauses automatic rotation during keyboard focus.
-
-## Version 17: consistent 2:1 homepage images
-
-- Cropped all four home-carousel images to **1600 × 800 pixels** (exactly **2:1**), using dedicated optimized files in `assets/images/home/`.
-- For Escandalera, removed the excess image area **from the bottom**, keeping the top of the original photograph. The other images were framed to retain the main subjects.
-- Removed the blurred letterbox fill and kept a fixed **2:1 viewport at all screen widths**, including mobile. No alterations were made to Venue image files or to the slideshow interactions.
-
-
-## Version 18: horizontal carousel animation
-
-- Reworked only the Home carousel animation: one continuous horizontally translated track with smooth ease-out motion (850 ms for one slide).
-- Duplicate endpoint slides make the last-to-first and first-to-last transitions seamless, without a visible jump.
-- Dots, keyboard arrows and mobile swipe gestures all use the same animated track. The automatic advance remains every 7.2 seconds.
-- The carousel stays clipped to its 2:1 frame; the same four cropped images and original content are retained.
-- The other pages, images and manually edited site files remain unchanged from the supplied v17 archive.
-
-
-## v19 carousel correction
-
-- Autoplay no longer stops after keyboard focus or because of an OS reduced-motion preference.
-- The slide transition starts on a separate animation frame for reliable CSS interpolation.
-- Updated carousel JS and CSS carry versioned URLs to avoid stale cached copies.
-- The carousel respects reduced-motion settings by updating without a sliding transition, while continuing to rotate automatically.
-
-### v20 carousel behavior
-
-- Home carousel uses the same eased 850 ms horizontal slide on desktop, tablet and mobile, including when the device requests reduced motion.
-- Automatic rotation stays at 6.5 seconds while the page is visible.
-- Removed the old motion-preference branch in `home-carousel.js` and corresponding motion-preference CSS override.
-- Updated Home carousel resource versions to `?v=20` so browser caches refresh.
